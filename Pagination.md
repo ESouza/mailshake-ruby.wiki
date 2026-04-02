@@ -10,17 +10,31 @@ All list endpoints in the Mailshake API use cursor-based pagination.
 
 ## Example
 
+List endpoints return a `Models::List` object with `Enumerable` support:
+
 ```ruby
 campaigns = Mailshake::Campaigns.new
 all_campaigns = []
 
 result = campaigns.list(per_page: 25)
-all_campaigns.concat(result["results"])
+all_campaigns.concat(result.results)
 
-while result["nextToken"]
-  result = campaigns.list(per_page: 25, next_token: result["nextToken"])
-  all_campaigns.concat(result["results"])
+while result.next_token
+  result = campaigns.list(per_page: 25, next_token: result.next_token)
+  all_campaigns.concat(result.results)
 end
+
+# Each item is a model object
+all_campaigns.first.title  # => "Q2 Outreach"
+```
+
+You can also iterate directly:
+
+```ruby
+result = campaigns.list
+result.each { |campaign| puts campaign.title }
+result.map(&:title)
+result.select(&:is_paused)
 ```
 
 ## Parameters

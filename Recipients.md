@@ -6,6 +6,18 @@ Manage recipients within your campaigns.
 recipients = Mailshake::Recipients.new
 ```
 
+## Return Types
+
+| Method | Returns |
+|--------|---------|
+| `add` | `Models::AddRecipientsRequest` |
+| `add_status` | `Models::AddedRecipients` |
+| `list` | `Models::List` of `Recipient` |
+| `get` | `Models::Recipient` |
+| `pause` | Hash |
+| `unpause` | Hash |
+| `unsubscribe` | Hash |
+
 ## Add Recipients
 
 Adding recipients is asynchronous. First submit the request, then poll for status:
@@ -33,7 +45,8 @@ result = recipients.add(
 )
 
 # Check status
-status = recipients.add_status(status_id: result["statusID"])
+status = recipients.add_status(status_id: result.check_status_id)
+status.is_finished  # => true/false
 ```
 
 **Parameters:**
@@ -50,7 +63,9 @@ status = recipients.add_status(status_id: result["statusID"])
 ## List Recipients
 
 ```ruby
-recipients.list(campaign_id: 42)
+list = recipients.list(campaign_id: 42)
+list.each { |r| puts "#{r.full_name} <#{r.email_address}>" }
+
 recipients.list(campaign_id: 42, filter: "active", search: "alice")
 ```
 
@@ -67,7 +82,10 @@ recipients.list(campaign_id: 42, filter: "active", search: "alice")
 ## Get a Recipient
 
 ```ruby
-recipients.get(recipient_id: 100)
+recipient = recipients.get(recipient_id: 100)
+recipient.email_address  # => "alice@example.com"
+recipient.full_name      # => "Alice Smith"
+recipient.is_paused      # => false
 
 # Or look up by campaign + email
 recipients.get(campaign_id: 42, email_address: "alice@example.com")

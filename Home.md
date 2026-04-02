@@ -6,6 +6,7 @@ A Ruby wrapper for the [Mailshake](https://mailshake.com) API (v2017-04-01). Man
 
 - [Installation](Installation)
 - [Configuration](Configuration)
+- [Models](Models)
 - [Campaigns](Campaigns)
 - [Recipients](Recipients)
 - [Activity Tracking](Activity-Tracking)
@@ -28,7 +29,13 @@ end
 
 # 3. Use
 campaigns = Mailshake::Campaigns.new
-campaigns.list
+result = campaigns.list
+result.each { |campaign| puts campaign.title }
+
+# All responses are model objects with snake_case accessors
+campaign = campaigns.get(campaign_id: 1)
+campaign.title            # => "Q2 Outreach"
+campaign.sender.from_name # => "Sales Team"
 ```
 
 ## Requirements

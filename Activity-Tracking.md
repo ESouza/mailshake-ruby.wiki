@@ -6,10 +6,27 @@ Track email engagement across your campaigns.
 activity = Mailshake::Activity.new
 ```
 
+## Return Types
+
+| Method | Returns |
+|--------|---------|
+| `sent` | `Models::List` of `SentMessage` |
+| `opens` | `Models::List` of `Open` |
+| `clicks` | `Models::List` of `Click` |
+| `replies` | `Models::List` of `Reply` |
+| `created_leads` | `Models::List` of `Lead` |
+| `lead_assignments` | `Models::List` of `Lead` |
+| `lead_status_changes` | `Models::List` of `LeadStatus` |
+
 ## Sent Messages
 
 ```ruby
-activity.sent
+sent = activity.sent
+sent.each do |msg|
+  puts "#{msg.subject} -> #{msg.recipient.email_address}"
+  puts msg.plain_text_body
+end
+
 activity.sent(campaign_id: 42)
 activity.sent(
   campaign_id: 42,
@@ -23,7 +40,12 @@ activity.sent(
 ## Opens
 
 ```ruby
-activity.opens
+opens = activity.opens
+opens.each do |open|
+  puts "#{open.recipient.email_address} opened at #{open.action_date}"
+  puts "  duplicate: #{open.is_duplicate}"
+end
+
 activity.opens(campaign_id: 42, exclude_duplicates: true)
 activity.opens(since: "2026-01-01")
 ```
@@ -31,7 +53,9 @@ activity.opens(since: "2026-01-01")
 ## Clicks
 
 ```ruby
-activity.clicks
+clicks = activity.clicks
+clicks.each { |c| puts "#{c.recipient.email_address} clicked #{c.link}" }
+
 activity.clicks(campaign_id: 42, match_url: "https://example.com")
 activity.clicks(exclude_duplicates: true, since: "2026-01-01")
 ```
@@ -39,7 +63,11 @@ activity.clicks(exclude_duplicates: true, since: "2026-01-01")
 ## Replies
 
 ```ruby
-activity.replies
+replies = activity.replies
+replies.each do |reply|
+  puts "#{reply.recipient.email_address} (#{reply.type}): #{reply.subject}"
+end
+
 activity.replies(campaign_id: 42, reply_type: "positive")
 activity.replies(recipient_email_address: "alice@example.com")
 ```

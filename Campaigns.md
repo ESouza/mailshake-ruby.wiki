@@ -6,10 +6,25 @@ Manage your Mailshake email outreach campaigns.
 campaigns = Mailshake::Campaigns.new
 ```
 
+## Return Types
+
+| Method | Returns |
+|--------|---------|
+| `list` | `Models::List` of `Campaign` |
+| `get` | `Models::Campaign` |
+| `create` | `Models::Campaign` |
+| `pause` | Hash |
+| `unpause` | Hash |
+| `export` | `Models::CampaignExportRequest` |
+| `export_status` | `Models::CampaignExport` |
+
 ## List Campaigns
 
 ```ruby
-campaigns.list
+list = campaigns.list
+list.each { |c| puts c.title }
+list.next_token  # pagination cursor
+
 campaigns.list(search: "onboarding")
 campaigns.list(next_token: "abc", per_page: 25)
 ```
@@ -25,7 +40,11 @@ campaigns.list(next_token: "abc", per_page: 25)
 ## Get a Campaign
 
 ```ruby
-campaigns.get(campaign_id: 42)
+campaign = campaigns.get(campaign_id: 42)
+campaign.title                    # => "Q2 Outreach"
+campaign.is_paused                # => false
+campaign.sender.email_address     # => "sales@company.com"
+campaign.messages.first.subject   # => "Hey {{first}}"
 ```
 
 ## Create a Campaign
@@ -56,12 +75,12 @@ Exporting is asynchronous. First request the export, then poll for status:
 ```ruby
 # Start export
 result = campaigns.export(campaign_ids: [42, 43], export_type: "csv", timezone: "US/Eastern")
-status_id = result["statusID"]
+status_id = result.check_status_id
 
 # Check status
 status = campaigns.export_status(status_id: status_id)
-if status["isFinished"]
-  puts status["csvDownloadUrl"]
+if status.is_finished
+  puts status.csv_download_url
 end
 ```
 
